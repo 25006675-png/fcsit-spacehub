@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Building2, ShieldCheck, GraduationCap, UserCog, ArrowRight, ArrowLeft, AlertCircle, Lock, Mail } from 'lucide-react';
+import { ArrowRight, ArrowLeft, AlertCircle, Lock, Mail, ChevronDown } from 'lucide-react';
 import { apiFetch, setToken } from '../api';
 import type { User } from '../types';
 
@@ -8,35 +8,15 @@ interface Props {
   onBackToHome?: () => void;
 }
 
-const DEMO_ACCOUNTS = [
-  {
-    label: 'Student / Event Organizer',
-    name: 'Choong Zhuo Lin (25006675/1)',
-    email: '25006675@siswa.um.edu.my',
-    password: 'password123',
-    desc: 'Browse live calendar, upload Proposal PDFs, reserve Discussion Cubes, track status',
-    icon: GraduationCap,
-  },
-  {
-    label: 'Faculty Venue PIC',
-    name: 'Puan Nurul Huda (General Office)',
-    email: 'pic@um.edu.my',
-    password: 'password123',
-    desc: 'Review pending queue, inspect Proposal PDFs, approve/reject with remarks, declare blackouts',
-    icon: ShieldCheck,
-  },
-  {
-    label: 'System Administrator',
-    name: 'Encik Mohd Faizal (FCSIT IT)',
-    email: 'admin@um.edu.my',
-    password: 'password123',
-    desc: 'Manage venues, AV equipment inventory, user roles, blackout dates, and audit logs',
-    icon: UserCog,
-  },
+const DEMO_ROLES = [
+  { label: 'Student', email: '25006675@siswa.um.edu.my' },
+  { label: 'Venue PIC', email: 'pic@um.edu.my' },
+  { label: 'SysAdmin', email: 'admin@um.edu.my' },
 ];
 
 export default function LoginView({ onSuccess, onBackToHome }: Props) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [showDemo, setShowDemo] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -80,13 +60,13 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
     }
   }
 
-  async function quickLogin(demoEmail: string, demoPassword: string) {
+  async function quickLogin(demoEmail: string) {
     setError('');
     setLoading(true);
     try {
       const res = await apiFetch<{ token: string; user: User }>('/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email: demoEmail, password: demoPassword }),
+        body: JSON.stringify({ email: demoEmail, password: 'password123' }),
       });
       setToken(res.token);
       onSuccess(res.user);
@@ -98,87 +78,75 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
   }
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-[#f4f6f9]">
-      {/* Left Institutional Panel */}
-      <div className="lg:col-span-5 bg-[#0f2d5e] text-white p-8 lg:p-12 flex flex-col justify-between">
-        <div>
-          <div className="flex items-center gap-3 mb-10">
-            <div className="w-11 h-11 rounded-lg bg-[#c89b3c] text-[#091d3e] flex items-center justify-center font-bold">
-              <Building2 className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-lg font-bold tracking-tight leading-tight">FCSIT SpaceHub</div>
-              <div className="text-xs text-blue-200">Faculty of Computer Science &amp; IT, Universiti Malaya</div>
-            </div>
-          </div>
+    <div className="min-h-screen grid lg:grid-cols-12 bg-tech-light">
+      {/* Left Real FSKTM Panel */}
+      <div className="hidden lg:flex lg:col-span-5 relative bg-tech-dark text-white p-10 flex-col justify-between overflow-hidden">
+        <img
+          src="/images/fsktm-building.jpg"
+          alt="FSKTM Universiti Malaya"
+          className="absolute inset-0 w-full h-full object-cover opacity-45"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(14,36,83,0.65) 0%, rgba(14,36,83,0.45) 45%, rgba(14,36,83,0.92) 100%)',
+          }}
+        />
 
-          <h1 className="text-3xl lg:text-4xl font-bold tracking-tight leading-tight mb-4">
-            Centralized Facility Reservation for FSKTM Blocks A &amp; B
-          </h1>
-          <p className="text-blue-100/90 text-sm leading-relaxed max-w-md mb-8">
-            Check real-time room occupancy across auditoriums, lecture halls, computer labs, and discussion cubes. Submit event proposals online with automated clash prevention and transparent administrative tracking.
-          </p>
-
-          <div className="space-y-3 border-t border-white/15 pt-6 text-sm text-blue-100">
-            <div className="flex items-start gap-3">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
-              <span>Live color-coded schedule for 13 FCSIT rooms (08:00 to 22:00)</span>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-              <span>Digital PDF proposal submission with 10 MB validation &amp; clash checks</span>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="w-2 h-2 rounded-full bg-sky-300 mt-1.5 shrink-0" />
-              <span>Instant Discussion Cube reservations &amp; automated email status alerts</span>
-            </div>
-          </div>
+        <div className="relative flex items-center gap-3">
+          <img
+            src="/images/um-logo-white.png"
+            alt="Universiti Malaya"
+            className="h-9 w-auto object-contain"
+          />
+          <div className="h-5 w-px bg-white/25" />
+          <span className="text-base font-bold tracking-tight">SpaceHub</span>
         </div>
 
-        <div className="pt-8 mt-8 border-t border-white/15 text-xs text-blue-200/80">
-          Scope: FSKTM Block A &amp; Block B internal facilities only. Campus-wide venues (DTC, KPS) remain managed under UMPoint.
+        <div className="relative">
+          <h1 className="text-3xl font-bold tracking-tight leading-tight">
+            FSKTM Blocks A &amp; B
+          </h1>
+          <p className="text-sm text-slate-200/80 mt-2">
+            Faculty of Computer Science &amp; Information Technology, Universiti Malaya.
+          </p>
         </div>
       </div>
 
-      {/* Right Auth + Quick Demo Panel */}
+      {/* Right Focused Sign-In Form */}
       <div className="lg:col-span-7 flex items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-lg space-y-5">
+        <div className="w-full max-w-md space-y-5">
           {onBackToHome && (
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0f2d5e] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Back to FCSIT SpaceHub Overview
+              Back
             </button>
           )}
-          <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
+
+          <div className="bg-white border border-slate-200/90 rounded-xl p-7">
             <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
-                  {mode === 'login' ? 'Sign in with UM Account' : 'Create Student Account'}
-                </h2>
-                <p className="text-sm text-slate-600 mt-0.5">
-                  {mode === 'login'
-                    ? 'Use your @siswa.um.edu.my or @um.edu.my credentials'
-                    : 'Register with your Universiti Malaya Siswamail address'}
-                </p>
-              </div>
+              <h2 className="text-xl font-bold text-slate-950">
+                {mode === 'login' ? 'Sign In' : 'Create Account'}
+              </h2>
               <button
                 type="button"
                 onClick={() => {
                   setMode(mode === 'login' ? 'register' : 'login');
                   setError('');
                 }}
-                className="text-sm font-semibold text-[#0f2d5e] hover:underline"
+                className="text-xs font-semibold text-slate-700 hover:text-slate-950 hover:underline cursor-pointer"
               >
-                {mode === 'login' ? 'Register' : 'Back to Sign In'}
+                {mode === 'login' ? 'Register' : 'Sign In'}
               </button>
             </div>
 
             {error && (
-              <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-2">
+              <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -194,26 +162,26 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Aiman Hakim"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]/30 focus:border-[#0f2d5e]"
+                      placeholder="Aiman Hakim"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Matric Number</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Matric ID</label>
                     <input
                       type="text"
                       required
                       value={matricId}
                       onChange={(e) => setMatricId(e.target.value)}
-                      placeholder="e.g. 25006675/1"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]/30 focus:border-[#0f2d5e]"
+                      placeholder="25006675/1"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">UM Email Address</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">UM Email</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -222,7 +190,7 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@siswa.um.edu.my"
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]/30 focus:border-[#0f2d5e]"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
                   />
                 </div>
               </div>
@@ -236,8 +204,8 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]/30 focus:border-[#0f2d5e]"
+                    placeholder="••••••••"
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
                   />
                 </div>
               </div>
@@ -245,23 +213,23 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
               {mode === 'register' && (
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Contact Number</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
                     <input
                       type="text"
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       placeholder="012-3456789"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]/30 focus:border-[#0f2d5e]"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Club / Society (Optional)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Club (Optional)</label>
                     <input
                       type="text"
                       value={organization}
                       onChange={(e) => setOrganization(e.target.value)}
-                      placeholder="e.g. PEKOM UM"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]/30 focus:border-[#0f2d5e]"
+                      placeholder="PEKOM UM"
+                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
                     />
                   </div>
                 </div>
@@ -270,43 +238,39 @@ export default function LoginView({ onSuccess, onBackToHome }: Props) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 px-4 bg-[#0f2d5e] hover:bg-[#091d3e] text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                className="btn-brand w-full py-2.5 px-4 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
               >
-                <span>{loading ? 'Authenticating...' : mode === 'login' ? 'Sign In to SpaceHub' : 'Create Account'}</span>
+                <span>{loading ? 'Signing in...' : mode === 'login' ? 'Sign In' : 'Create Account'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
-          </div>
 
-          {/* Quick Role Switcher for Demo / Evaluation */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
-              One-Click Role Demo Access (Password: password123)
-            </div>
-            <div className="space-y-2">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const Icon = acc.icon;
-                return (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => quickLogin(acc.email, acc.password)}
-                    className="w-full text-left p-3 rounded-lg border border-slate-200 hover:border-[#0f2d5e] hover:bg-slate-50 transition-colors flex items-start gap-3 cursor-pointer"
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#0f2d5e] flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900">{acc.label}</span>
-                        <span className="text-xs font-mono text-slate-500 truncate">{acc.email}</span>
-                      </div>
-                      <p className="text-xs text-slate-600 mt-0.5">{acc.desc}</p>
-                    </div>
-                  </button>
-                );
-              })}
+            {/* Quiet Collapsible Demo Switcher */}
+            <div className="mt-5 pt-4 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setShowDemo((v) => !v)}
+                className="w-full flex items-center justify-between text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                <span>Quick demo access</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showDemo ? 'rotate-180' : ''}`} />
+              </button>
+
+              {showDemo && (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {DEMO_ROLES.map((r) => (
+                    <button
+                      key={r.email}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => quickLogin(r.email)}
+                      className="py-2 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -3,7 +3,6 @@ import {
   FileText,
   CheckCircle2,
   XCircle,
-  Sparkles,
   Calendar,
   Clock,
   MapPin,
@@ -86,13 +85,8 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
   return (
     <div className="space-y-6">
       {/* Canvas Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">PIC Approval Queue</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Inspect event proposals, run compliance checks, and issue decisions with automated email alerts.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Approval Queue</h1>
 
         <div className="flex items-center gap-1.5 bg-slate-200/60 p-1 rounded-lg self-start">
           <button
@@ -139,14 +133,14 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
                   onClick={() => openReview(b)}
                   className={`bg-white border rounded-xl p-4 cursor-pointer transition-colors ${
                     active
-                      ? 'border-[#0f2d5e] ring-2 ring-[#0f2d5e]/15'
+                      ? 'border-[#1746a2] ring-2 ring-[#1746a2]/15'
                       : 'border-slate-200/90 hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#0f2d5e] bg-slate-100 px-2 py-0.5 rounded tabular-nums">
+                        <span className="font-mono text-xs font-semibold text-[#1746a2] bg-blue-50/70 px-2 py-0.5 rounded tabular-nums">
                           {b.booking_ref}
                         </span>
                         <span
@@ -165,12 +159,12 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
                         {b.event_title || `${b.venue_name} Reservation`}
                       </h3>
                       <p className="text-xs text-slate-600 mt-0.5">
-                        <strong className="font-medium text-slate-800">{b.applicant_name}</strong> ({b.applicant_matric}) ·{' '}
-                        {b.organization_name || 'Student'}
+                        <strong className="font-medium text-slate-800">{b.applicant_name}</strong> ({b.applicant_matric})
+                        {b.organization_name ? ` — ${b.organization_name}` : ''}
                       </p>
                     </div>
                     {b.proposal_filename && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0f2d5e] bg-blue-50 px-2 py-1 rounded-md shrink-0">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1746a2] bg-blue-50 px-2 py-1 rounded-md shrink-0">
                         <FileText className="w-3.5 h-3.5" /> PDF
                       </span>
                     )}
@@ -205,17 +199,14 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
         {/* Review Inspector Panel */}
         <div className="lg:col-span-5 bg-white border border-slate-200/90 rounded-xl p-5 sticky top-20">
           {!selected ? (
-            <div className="py-16 text-center">
-              <p className="text-sm font-medium text-slate-700">No request selected</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Select an application on the left to inspect its Proposal PDF and record a decision.
-              </p>
+            <div className="py-16 text-center text-xs text-slate-500">
+              Select a request to review.
             </div>
           ) : (
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                 <div>
-                  <span className="font-mono text-xs font-semibold text-[#0f2d5e] tabular-nums">{selected.booking_ref}</span>
+                  <span className="font-mono text-xs font-semibold text-[#1746a2] tabular-nums">{selected.booking_ref}</span>
                   <h2 className="text-base font-bold text-slate-950 mt-0.5">
                     {selected.event_title || 'Venue Reservation'}
                   </h2>
@@ -234,9 +225,8 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-lg tabular-nums">
                   <dt className="text-slate-500">Schedule</dt>
-                  <dd className="font-semibold text-slate-900 mt-0.5">
-                    {selected.booking_date} · {selected.start_time}–{selected.end_time}
-                  </dd>
+                  <dd className="font-semibold text-slate-900 mt-0.5">{selected.booking_date}</dd>
+                  <dd className="text-slate-600 mt-0.5">{selected.start_time}–{selected.end_time}</dd>
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-lg">
                   <dt className="text-slate-500">Applicant</dt>
@@ -279,7 +269,7 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
                     <button
                       type="button"
                       onClick={() => setPdfPreviewUrl(selected.proposal_filepath!)}
-                      className="px-2.5 py-1.5 text-xs font-semibold bg-[#0f2d5e] text-white rounded-md hover:bg-[#0a1f44] cursor-pointer"
+                      className="btn-brand px-2.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer"
                     >
                       Inspect PDF
                     </button>
@@ -296,27 +286,23 @@ export default function PicDashboard({ bookings, onRefresh }: Props) {
                 </div>
               )}
 
-              {/* Gemini Review Assistant */}
+              {/* Review Summary Helper */}
               <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/70">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f2d5e]">
-                    <Sparkles className="w-4 h-4 text-[#c89b3c]" />
-                    Gemini Review Assistant
+                  <span className="text-xs font-semibold text-slate-800">
+                    Compliance Summary
                   </span>
                   <button
                     type="button"
                     disabled={aiLoading}
                     onClick={() => runAiAssist(selected.booking_id)}
-                    className="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-300 hover:border-[#0f2d5e] text-slate-800 rounded-md cursor-pointer disabled:opacity-50"
+                    className="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-300 hover:border-[#0c234b] text-slate-800 rounded-md cursor-pointer disabled:opacity-50"
                   >
-                    {aiLoading ? 'Analyzing...' : 'Analyze Request'}
+                    {aiLoading ? 'Checking...' : 'Generate Summary'}
                   </button>
                 </div>
                 {aiAnalysis && (
                   <div className="mt-2.5 text-xs text-slate-700 whitespace-pre-line leading-relaxed bg-white p-3 rounded border border-slate-200">
-                    <div className="text-[10px] font-semibold text-[#0f2d5e] mb-1">
-                      {aiAnalysis.poweredBy === 'gemini' ? 'Powered by Google Gemini' : 'Compliance Summary'}
-                    </div>
                     {aiAnalysis.analysis}
                   </div>
                 )}

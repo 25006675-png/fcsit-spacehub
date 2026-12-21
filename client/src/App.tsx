@@ -33,12 +33,12 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const VIEW_TITLES: Record<NavView, string> = {
-  directory: 'Room Directory',
-  calendar: 'Live Availability Calendar',
+  directory: 'Rooms',
+  calendar: 'Live Calendar',
   'my-bookings': 'My Bookings',
-  'pic-queue': 'PIC Approval Queue',
-  admin: 'Faculty Administration',
-  notifications: 'Notifications & Email Log',
+  'pic-queue': 'Approval Queue',
+  admin: 'Administration',
+  notifications: 'Notifications',
 };
 
 export default function App() {
@@ -104,7 +104,7 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f6f8fb] text-slate-500 text-sm">
+      <div className="min-h-screen flex items-center justify-center bg-[#f7f8fa] text-slate-500 text-sm">
         Loading FCSIT SpaceHub...
       </div>
     );
@@ -128,7 +128,7 @@ export default function App() {
     {
       group: 'Spaces',
       items: [
-        { id: 'directory', label: 'Room Directory', icon: Building2, visible: true },
+        { id: 'directory', label: 'Rooms', icon: Building2, visible: true },
         { id: 'calendar', label: 'Live Calendar', icon: Calendar, visible: true },
       ],
     },
@@ -150,7 +150,7 @@ export default function App() {
       items: [
         {
           id: 'pic-queue',
-          label: 'PIC Approval Queue',
+          label: 'Approval Queue',
           icon: ShieldCheck,
           badge: pendingCount || undefined,
           visible: isStaff,
@@ -173,36 +173,38 @@ export default function App() {
     .toUpperCase();
 
   return (
-    <div className="min-h-screen flex bg-[#f6f8fb]">
-      {/* Mobile Backdrop */}
+    <div className="min-h-screen flex bg-tech-light">
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* Left Sidebar */}
+      {/* Precision Tech-Grid Obsidian Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0c234b] text-white flex flex-col transition-transform duration-200 lg:translate-x-0 lg:static shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-tech-dark text-white flex flex-col transition-transform duration-200 lg:translate-x-0 lg:static shrink-0 border-r border-slate-800 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Brand Header */}
+        {/* Official UM Crest + SpaceHub Brand */}
         <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#c89b3c] text-[#091d3e] flex items-center justify-center">
-              <Building2 className="w-4 h-4 stroke-[2.5]" />
-            </div>
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/um-logo-white.png"
+              alt="Universiti Malaya"
+              className="h-8 w-auto object-contain shrink-0"
+            />
+            <div className="h-5 w-px bg-white/20" />
             <div>
-              <div className="text-sm font-bold tracking-tight leading-none">FCSIT SpaceHub</div>
-              <div className="text-[11px] text-blue-200/80 mt-1 leading-none">FSKTM Blocks A &amp; B</div>
+              <div className="text-sm font-bold tracking-tight leading-none">SpaceHub</div>
+              <div className="text-[11px] text-slate-400 mt-1 leading-none">FSKTM</div>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1 text-blue-200 hover:text-white"
+            className="lg:hidden p-1 text-slate-300 hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -216,10 +218,10 @@ export default function App() {
               setBookingModalState({ open: true, venue: venues[0] });
               setMobileOpen(false);
             }}
-            className="w-full py-2.5 px-3.5 bg-[#c89b3c] hover:bg-[#b88d32] text-[#091d3e] text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-3.5 bg-white text-slate-950 hover:bg-slate-100 active:scale-[0.98] text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            New Venue Booking
+            <Plus className="w-4 h-4" />
+            New Booking
           </button>
         </div>
 
@@ -230,7 +232,7 @@ export default function App() {
             if (visibleItems.length === 0) return null;
             return (
               <div key={g.group}>
-                <div className="px-3 mb-1.5 text-[11px] font-medium text-blue-300/60">
+                <div className="px-3 mb-1.5 text-[11px] font-medium text-white/45">
                   {g.group}
                 </div>
                 <div className="space-y-0.5">
@@ -247,20 +249,16 @@ export default function App() {
                         }}
                         className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${
                           active
-                            ? 'bg-white text-[#0c234b] font-semibold'
-                            : 'text-blue-100/85 hover:bg-white/10 hover:text-white'
+                            ? 'bg-white/15 text-white font-semibold'
+                            : 'text-white/75 hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         <span className="flex items-center gap-2.5">
-                          <Icon className={`w-4 h-4 ${active ? 'text-[#0c234b]' : 'text-blue-300/80'}`} />
+                          <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-slate-400'}`} />
                           {item.label}
                         </span>
                         {item.badge ? (
-                          <span
-                            className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums leading-none ${
-                              active ? 'bg-[#0c234b] text-white' : 'bg-[#c89b3c] text-[#091d3e]'
-                            }`}
-                          >
+                          <span className="px-1.5 py-0.5 rounded-md text-[11px] font-semibold tabular-nums leading-none bg-white/15 text-white border border-white/20">
                             {item.badge}
                           </span>
                         ) : null}
@@ -274,20 +272,20 @@ export default function App() {
         </nav>
 
         {/* User Profile Footer */}
-        <div className="p-3.5 border-t border-white/10 bg-[#091b3b]">
+        <div className="p-3.5 border-t border-white/10 bg-black/20">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-white/15 text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-white/15 text-white text-xs font-semibold flex items-center justify-center shrink-0">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-              <div className="text-[11px] text-blue-200/75 truncate">{ROLE_LABELS[user.role]}</div>
+              <div className="text-[11px] text-white/60 truncate">{ROLE_LABELS[user.role]}</div>
             </div>
             <button
               type="button"
               onClick={handleLogout}
               title="Sign Out"
-              className="p-1.5 rounded-md text-blue-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -295,10 +293,9 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Clean Contextual Top Bar */}
-        <header className="h-16 bg-white border-b border-slate-200/90 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20">
+        <header className="h-16 bg-white border-b border-slate-200/80 px-4 lg:px-8 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -308,9 +305,9 @@ export default function App() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
-              <span className="hidden sm:inline font-medium">FCSIT SpaceHub</span>
+              <span className="hidden sm:inline font-medium">FSKTM SpaceHub</span>
               <ChevronRight className="w-3.5 h-3.5 hidden sm:inline text-slate-300" />
-              <span className="font-semibold text-slate-900">{VIEW_TITLES[view]}</span>
+              <span className="font-semibold text-slate-950">{VIEW_TITLES[view]}</span>
             </div>
           </div>
 
@@ -380,7 +377,6 @@ export default function App() {
         </main>
       </div>
 
-      {/* Booking Modal */}
       {bookingModalState.open && (
         <BookingModal
           venues={venues}

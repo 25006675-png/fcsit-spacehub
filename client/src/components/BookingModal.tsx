@@ -132,15 +132,10 @@ export default function BookingModal({
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-white border border-slate-200 rounded-xl w-full max-w-2xl my-8 overflow-hidden">
-        <div className="px-6 py-4 bg-[#0f2d5e] text-white flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold">
-              {isCube ? 'Reserve Discussion Cube (Instant)' : 'Submit Event Venue Booking'}
-            </h2>
-            <p className="text-xs text-blue-200 mt-0.5">
-              Automated clash detection, capacity check, and operating-hour validation (08:00–22:00)
-            </p>
-          </div>
+        <div className="px-6 py-4 bg-tech-dark text-white flex items-center justify-between">
+          <h2 className="text-base font-bold">
+            {isCube ? 'Reserve Discussion Cube' : 'New Venue Booking'}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -175,7 +170,7 @@ export default function BookingModal({
             >
               {availableVenues.map((v) => (
                 <option key={v.venue_id} value={v.venue_id}>
-                  {v.venue_name} — {v.block} · {v.venue_type} (Max {v.seating_capacity} seats)
+                  {v.venue_name} — {v.block} ({v.seating_capacity} seats)
                 </option>
               ))}
             </select>
@@ -334,7 +329,7 @@ export default function BookingModal({
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0f2d5e] hover:bg-[#091d3e] rounded-lg disabled:opacity-60 cursor-pointer"
+              className="btn-brand px-5 py-2 text-sm font-semibold rounded-lg disabled:opacity-60 cursor-pointer"
             >
               {submitting ? 'Validating & Submitting...' : isCube ? 'Confirm Instant Reservation' : 'Submit Application'}
             </button>

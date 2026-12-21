@@ -190,13 +190,8 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Faculty Administration</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Manage blackout periods, venue master records, AV equipment inventory, user roles, and audit trails.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Administration</h1>
 
         <div className="flex flex-wrap items-center gap-1.5 bg-slate-200/60 p-1 rounded-lg self-start">
           <button
@@ -319,9 +314,9 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
             </div>
             <button
               type="submit"
-              className="w-full py-2 bg-[#0f2d5e] hover:bg-[#091d3e] text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="btn-brand w-full py-2 text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Declare Blackout Period
+              <Plus className="w-4 h-4" /> Declare Blackout
             </button>
           </form>
 
@@ -384,8 +379,8 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
                 <input type="number" min={1} required value={vCap} onChange={(e) => setVCap(e.target.value)} placeholder="Capacity" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
                 <input type="number" min={0} required value={vLead} onChange={(e) => setVLead(e.target.value)} placeholder="Lead time (days)" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
               </div>
-              <button type="submit" className="px-4 py-2 bg-[#0f2d5e] text-white text-xs font-semibold rounded-lg cursor-pointer">
-                Add Venue Record
+              <button type="submit" className="btn-brand px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer">
+                Add Venue
               </button>
             </form>
 
@@ -400,7 +395,7 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
                 <input type="text" required value={eqName} onChange={(e) => setEqName(e.target.value)} placeholder="Equipment name (e.g. 4K Webcam)" className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg" />
                 <input type="number" min={1} value={eqQty} onChange={(e) => setEqQty(e.target.value)} className="w-20 px-3 py-2 text-xs border border-slate-300 rounded-lg" />
               </div>
-              <button type="submit" className="px-4 py-2 bg-[#0f2d5e] text-white text-xs font-semibold rounded-lg cursor-pointer">
+              <button type="submit" className="btn-brand px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer">
                 Add Equipment
               </button>
             </form>
@@ -423,7 +418,7 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
                     <tr key={v.venue_id}>
                       <td className="py-3 px-4 font-semibold text-slate-900">
                         {v.venue_name}
-                        <div className="text-[11px] font-normal text-slate-500">{v.block} · {v.lead_time_rule}d lead</div>
+                        <div className="text-[11px] font-normal text-slate-500">{v.block}</div>
                       </td>
                       <td className="py-3 px-4 text-slate-700">{v.venue_type} ({v.seating_capacity})</td>
                       <td className="py-3 px-4">
@@ -472,7 +467,7 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
               <option value="venue_pic">Faculty Venue PIC</option>
               <option value="sys_admin">System Administrator</option>
             </select>
-            <button type="submit" className="py-2 px-3 bg-[#0f2d5e] text-white text-xs font-semibold rounded-lg cursor-pointer">
+            <button type="submit" className="btn-brand py-2 px-3 text-xs font-semibold rounded-lg cursor-pointer">
               Create User
             </button>
           </form>

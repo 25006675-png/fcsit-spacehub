@@ -108,23 +108,18 @@ export default function LiveCalendar({ venues, initialVenueId, onSelectSlot }: P
   return (
     <div className="space-y-5">
       {/* Level 1: Canvas Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Live Availability Calendar</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Click any open time slot to reserve {selectedVenue?.venue_name || 'a venue'} directly.
-          </p>
-        </div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Live Calendar</h1>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={selectedVenue?.venue_id || ''}
             onChange={(e) => setSelectedVenueId(Number(e.target.value))}
-            className="px-3.5 py-2 text-sm font-medium border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:border-[#0f2d5e]"
+            className="px-3.5 py-2 text-sm font-medium border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:border-[#1746a2]"
           >
             {venues.map((v) => (
               <option key={v.venue_id} value={v.venue_id}>
-                {v.venue_name} ({v.block} · {v.seating_capacity} seats)
+                {v.venue_name} — {v.block} ({v.seating_capacity} seats)
               </option>
             ))}
           </select>
@@ -178,14 +173,6 @@ export default function LiveCalendar({ venues, initialVenueId, onSelectSlot }: P
               Blackout
             </span>
           </div>
-
-          {selectedVenue && (
-            <span className="text-slate-500 font-medium">
-              {selectedVenue.venue_type === 'Discussion Cube'
-                ? 'Instant Discussion Cube · Max 4 hrs'
-                : `${selectedVenue.lead_time_rule}-day lead time · Proposal PDF required`}
-            </span>
-          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -199,14 +186,14 @@ export default function LiveCalendar({ venues, initialVenueId, onSelectSlot }: P
                   <th
                     key={d.dateStr}
                     className={`py-3 px-2 text-center border-r last:border-r-0 border-slate-200 ${
-                      d.isToday ? 'bg-[#0f2d5e]/[0.04]' : 'bg-white'
+                      d.isToday ? 'bg-[#1746a2]/[0.05]' : 'bg-white'
                     }`}
                   >
                     <div className="text-[11px] font-medium text-slate-500 uppercase">{d.dayName}</div>
                     <div className="mt-1 flex items-center justify-center">
                       <span
                         className={`text-xs font-bold tabular-nums px-2 py-0.5 rounded-full ${
-                          d.isToday ? 'bg-[#0f2d5e] text-white' : 'text-slate-900'
+                          d.isToday ? 'bg-[#1746a2] text-white' : 'text-slate-900'
                         }`}
                       >
                         {d.dayNum} {d.monthShort}
