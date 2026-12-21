@@ -218,7 +218,7 @@ export default function App() {
               setBookingModalState({ open: true, venue: venues[0] });
               setMobileOpen(false);
             }}
-            className="w-full py-2.5 px-3.5 bg-white text-slate-950 hover:bg-slate-100 active:scale-[0.98] text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
+            className="w-full py-2.5 px-3.5 bg-white text-slate-950 hover:bg-slate-100 active:scale-[0.98] text-sm font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             New Booking
@@ -247,7 +247,7 @@ export default function App() {
                           setView(item.id);
                           setMobileOpen(false);
                         }}
-                        className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`w-full px-3 py-2 rounded-lg text-sm font-medium flex items-center justify-between transition-colors cursor-pointer ${
                           active
                             ? 'bg-white/15 text-white font-semibold'
                             : 'text-white/75 hover:bg-white/10 hover:text-white'
