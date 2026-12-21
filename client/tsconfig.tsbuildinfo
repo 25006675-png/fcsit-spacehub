@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/adminpanel.tsx","./src/components/bookingmodal.tsx","./src/components/livecalendar.tsx","./src/components/loginview.tsx","./src/components/mybookings.tsx","./src/components/notificationspanel.tsx","./src/components/picdashboard.tsx","./src/components/roomdirectory.tsx"],"version":"5.9.3"}

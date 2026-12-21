@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --um-navy: #0f2d5e;
+    --um-navy-dark: #091d3e;
+    --um-gold: #c89b3c;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f4f6f9;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    text-wrap: balance;
+  }
+}
+
+.calendar-grid-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.calendar-grid-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
