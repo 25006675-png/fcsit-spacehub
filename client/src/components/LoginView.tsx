@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Building2, ShieldCheck, GraduationCap, UserCog, ArrowRight, AlertCircle, Lock, Mail } from 'lucide-react';
+import { Building2, ShieldCheck, GraduationCap, UserCog, ArrowRight, ArrowLeft, AlertCircle, Lock, Mail } from 'lucide-react';
 import { apiFetch, setToken } from '../api';
 import type { User } from '../types';
 
 interface Props {
   onSuccess: (user: User) => void;
+  onBackToHome?: () => void;
 }
 
 const DEMO_ACCOUNTS = [
@@ -34,7 +35,7 @@ const DEMO_ACCOUNTS = [
   },
 ];
 
-export default function LoginView({ onSuccess }: Props) {
+export default function LoginView({ onSuccess, onBackToHome }: Props) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -141,7 +142,17 @@ export default function LoginView({ onSuccess }: Props) {
 
       {/* Right Auth + Quick Demo Panel */}
       <div className="lg:col-span-7 flex items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-lg space-y-6">
+        <div className="w-full max-w-lg space-y-5">
+          {onBackToHome && (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0f2d5e] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to FCSIT SpaceHub Overview
+            </button>
+          )}
           <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
             <div className="flex items-center justify-between mb-6">
               <div>

@@ -15,6 +15,7 @@ import {
 import { apiFetch, getToken, setToken } from './api';
 import type { Booking, NotificationItem, User, Venue } from './types';
 import LoginView from './components/LoginView';
+import LandingPage from './components/LandingPage';
 import RoomDirectory from './components/RoomDirectory';
 import LiveCalendar from './components/LiveCalendar';
 import BookingModal from './components/BookingModal';
@@ -42,6 +43,7 @@ const VIEW_TITLES: Record<NavView, string> = {
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [showLogin, setShowLogin] = useState(false);
   const [booting, setBooting] = useState(true);
   const [view, setView] = useState<NavView>('directory');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -95,6 +97,7 @@ export default function App() {
   function handleLogout() {
     setToken(null);
     setUser(null);
+    setShowLogin(false);
     setBookings([]);
     setNotifications([]);
   }
@@ -108,7 +111,10 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginView onSuccess={handleLoginSuccess} />;
+    if (!showLogin) {
+      return <LandingPage onGoToLogin={() => setShowLogin(true)} />;
+    }
+    return <LoginView onSuccess={handleLoginSuccess} onBackToHome={() => setShowLogin(false)} />;
   }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
