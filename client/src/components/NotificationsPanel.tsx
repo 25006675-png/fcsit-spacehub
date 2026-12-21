@@ -22,19 +22,19 @@ export default function NotificationsPanel({ notifications, onRefresh }: Props) 
   }
 
   return (
-    <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Notifications &amp; Automated Email Log</h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Real-time booking alerts and Email Notification Service dispatch records.
+          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Notifications &amp; Email Log</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Real-time booking alerts and automated Email Notification Service dispatch records.
           </p>
         </div>
         {unread > 0 && (
           <button
             type="button"
             onClick={markAllRead}
-            className="px-3.5 py-2 text-xs font-semibold text-[#0f2d5e] bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5 self-start cursor-pointer"
+            className="px-3.5 py-2 text-xs font-semibold text-[#0f2d5e] bg-white border border-slate-200 hover:bg-slate-50 rounded-lg inline-flex items-center gap-1.5 self-start cursor-pointer"
           >
             <CheckCheck className="w-4 h-4" />
             Mark All Read ({unread})

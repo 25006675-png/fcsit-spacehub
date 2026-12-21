@@ -189,22 +189,24 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h1 className="text-xl font-bold text-slate-900">Faculty Administration &amp; Governance</h1>
-        <p className="text-sm text-slate-600 mt-0.5">
-          Manage maintenance/exam blackout periods, venue master records, AV equipment inventory, user roles, and audit trails.
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">Faculty Administration</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Manage blackout periods, venue master records, AV equipment inventory, user roles, and audit trails.
+          </p>
+        </div>
 
-        <div className="flex flex-wrap gap-2 mt-4">
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-200/60 p-1 rounded-lg self-start">
           <button
             type="button"
             onClick={() => setTab('blackouts')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer ${
-              tab === 'blackouts' ? 'bg-[#0f2d5e] text-white border-[#0f2d5e]' : 'bg-white text-slate-700 border-slate-200'
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 tabular-nums transition-colors cursor-pointer ${
+              tab === 'blackouts' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <ShieldAlert className="w-3.5 h-3.5" /> Blackout Dates ({blackouts.length})
+            <ShieldAlert className="w-3.5 h-3.5" /> Blackouts ({blackouts.length})
           </button>
 
           {isSysAdmin && (
@@ -212,20 +214,20 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
               <button
                 type="button"
                 onClick={() => setTab('venues')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer ${
-                  tab === 'venues' ? 'bg-[#0f2d5e] text-white border-[#0f2d5e]' : 'bg-white text-slate-700 border-slate-200'
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 tabular-nums transition-colors cursor-pointer ${
+                  tab === 'venues' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Building2 className="w-3.5 h-3.5" /> Venues &amp; Equipment ({venues.length})
+                <Building2 className="w-3.5 h-3.5" /> Venues ({venues.length})
               </button>
               <button
                 type="button"
                 onClick={() => setTab('users')}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer ${
-                  tab === 'users' ? 'bg-[#0f2d5e] text-white border-[#0f2d5e]' : 'bg-white text-slate-700 border-slate-200'
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 tabular-nums transition-colors cursor-pointer ${
+                  tab === 'users' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Users className="w-3.5 h-3.5" /> User Accounts ({usersList.length})
+                <Users className="w-3.5 h-3.5" /> Users ({usersList.length})
               </button>
             </>
           )}
@@ -233,11 +235,11 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
           <button
             type="button"
             onClick={() => setTab('audit')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer ${
-              tab === 'audit' ? 'bg-[#0f2d5e] text-white border-[#0f2d5e]' : 'bg-white text-slate-700 border-slate-200'
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 tabular-nums transition-colors cursor-pointer ${
+              tab === 'audit' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <ClipboardList className="w-3.5 h-3.5" /> Audit Trail ({auditLogs.length})
+            <ClipboardList className="w-3.5 h-3.5" /> Audit ({auditLogs.length})
           </button>
         </div>
       </div>
