@@ -16,8 +16,13 @@ interface Props {
 
 function defaultDateForVenue(venue?: Venue | null): string {
   const d = new Date();
-  const offset = venue && venue.venue_type !== 'Discussion Cube' ? Math.max(venue.lead_time_rule, 3) : 0;
-  d.setDate(d.getDate() + offset);
+  const workingOffset = venue && venue.venue_type !== 'Discussion Cube' ? Math.max(venue.lead_time_rule, 3) : 0;
+  let added = 0;
+  while (added < workingOffset) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) added++;
+  }
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -181,7 +186,7 @@ export default function BookingModal({
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-[#0f2d5e]" />
-                  {isCube ? 'Instant confirmation (max 4 hrs)' : `Minimum ${selectedVenue.lead_time_rule} days lead time`}
+                  {isCube ? 'Instant confirmation (max 4 hrs)' : `Minimum ${selectedVenue.lead_time_rule} working days lead time`}
                 </span>
               </div>
             )}

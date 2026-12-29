@@ -8,9 +8,11 @@ import {
   Trash2,
   AlertTriangle,
   Wrench,
+  Pencil,
+  X,
 } from 'lucide-react';
 import { apiFetch } from '../api';
-import type { AuditLog, BlackoutDate, User, Venue } from '../types';
+import type { AuditLog, BlackoutDate, Equipment, User, Venue } from '../types';
 
 interface Props {
   user: User;
@@ -41,11 +43,36 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
   const [vType, setVType] = useState<'Lecture Hall' | 'Computer Lab' | 'Auditorium' | 'Discussion Cube'>('Lecture Hall');
   const [vCap, setVCap] = useState('60');
   const [vLead, setVLead] = useState('3');
+  const [vHours, setVHours] = useState('08:00-22:00');
+  const [vPhoto, setVPhoto] = useState('');
+
+  // Edit Venue modal state
+  const [editingVenue, setEditingVenue] = useState<Venue | null>(null);
+  const [editVForm, setEditVForm] = useState({
+    venue_name: '',
+    block: 'Block A' as 'Block A' | 'Block B',
+    venue_type: 'Lecture Hall' as Venue['venue_type'],
+    seating_capacity: '60',
+    operating_hour: '08:00-22:00',
+    lead_time_rule: '3',
+    status: 'available' as Venue['status'],
+    room_photo_url: '',
+    description: '',
+  });
 
   // New Equipment inline
   const [eqVenueId, setEqVenueId] = useState<number>(venues[0]?.venue_id || 1);
   const [eqName, setEqName] = useState('');
   const [eqQty, setEqQty] = useState('1');
+  const [eqCondition, setEqCondition] = useState<Equipment['condition_status']>('Good');
+
+  // Edit Equipment modal state
+  const [editingEquip, setEditingEquip] = useState<{ eq: Equipment; venueName: string } | null>(null);
+  const [editEqForm, setEditEqForm] = useState({
+    item_name: '',
+    quantity: '1',
+    condition_status: 'Good' as Equipment['condition_status'],
+  });
 
   // New User form
   const [uName, setUName] = useState('');
@@ -120,10 +147,89 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
           venue_type: vType,
           seating_capacity: Number(vCap),
           lead_time_rule: Number(vLead),
+          operating_hour: vHours || '08:00-22:00',
+          room_photo_url: vPhoto.trim() || undefined,
         }),
       });
       setVName('');
+      setVPhoto('');
       setMessage(`Added new venue "${vName}" to FCSIT directory.`);
+      onRefreshVenues();
+      loadAll();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }
+
+  function openEditVenue(v: Venue) {
+    setEditingVenue(v);
+    setEditVForm({
+      venue_name: v.venue_name,
+      block: v.block,
+      venue_type: v.venue_type,
+      seating_capacity: String(v.seating_capacity),
+      operating_hour: v.operating_hour || '08:00-22:00',
+      lead_time_rule: String(v.lead_time_rule),
+      status: v.status,
+      room_photo_url: v.room_photo_url || '',
+      description: v.description || '',
+    });
+  }
+
+  async function handleSaveVenueEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingVenue) return;
+    setError('');
+    setMessage('');
+    try {
+      await apiFetch(`/api/venues/${editingVenue.venue_id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          venue_name: editVForm.venue_name.trim(),
+          block: editVForm.block,
+          venue_type: editVForm.venue_type,
+          seating_capacity: Number(editVForm.seating_capacity),
+          operating_hour: editVForm.operating_hour.trim() || '08:00-22:00',
+          lead_time_rule: Number(editVForm.lead_time_rule),
+          status: editVForm.status,
+          room_photo_url: editVForm.room_photo_url.trim(),
+          description: editVForm.description.trim(),
+        }),
+      });
+      setMessage(`Updated venue "${editVForm.venue_name.trim()}" successfully.`);
+      setEditingVenue(null);
+      onRefreshVenues();
+      loadAll();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }
+
+  function openEditEquip(eq: Equipment, venueName: string) {
+    setEditingEquip({ eq, venueName });
+    setEditEqForm({
+      item_name: eq.item_name,
+      quantity: String(eq.quantity),
+      condition_status: eq.condition_status,
+    });
+  }
+
+  async function handleSaveEquipEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingEquip) return;
+    setError('');
+    setMessage('');
+    try {
+      await apiFetch(`/api/equipment/${editingEquip.eq.equipment_id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          item_name: editEqForm.item_name.trim(),
+          quantity: Number(editEqForm.quantity),
+          condition_status: editEqForm.condition_status,
+        }),
+      });
+      setMessage(`Updated equipment "${editEqForm.item_name.trim()}" (${editEqForm.condition_status}).`);
+      setEditingEquip(null);
       onRefreshVenues();
       loadAll();
     } catch (err: any) {
@@ -146,10 +252,11 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
     if (!eqName.trim()) return;
     await apiFetch(`/api/venues/${eqVenueId}/equipment`, {
       method: 'POST',
-      body: JSON.stringify({ item_name: eqName, quantity: Number(eqQty), condition_status: 'Good' }),
+      body: JSON.stringify({ item_name: eqName, quantity: Number(eqQty), condition_status: eqCondition }),
     });
     setEqName('');
     setEqQty('1');
+    setEqCondition('Good');
     setMessage('Equipment item added to inventory.');
     onRefreshVenues();
     loadAll();
@@ -377,7 +484,9 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
                   <option value="Discussion Cube">Discussion Cube</option>
                 </select>
                 <input type="number" min={1} required value={vCap} onChange={(e) => setVCap(e.target.value)} placeholder="Capacity" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="number" min={0} required value={vLead} onChange={(e) => setVLead(e.target.value)} placeholder="Lead time (days)" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="number" min={0} required value={vLead} onChange={(e) => setVLead(e.target.value)} placeholder="Lead time (working days)" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="text" value={vHours} onChange={(e) => setVHours(e.target.value)} placeholder="Hours (08:00-22:00)" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="text" value={vPhoto} onChange={(e) => setVPhoto(e.target.value)} placeholder="Room Photo URL (optional)" className="px-3 py-2 text-xs border border-slate-300 rounded-lg" />
               </div>
               <button type="submit" className="btn-brand px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer">
                 Add Venue
@@ -393,7 +502,12 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
               </select>
               <div className="flex gap-2">
                 <input type="text" required value={eqName} onChange={(e) => setEqName(e.target.value)} placeholder="Equipment name (e.g. 4K Webcam)" className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-                <input type="number" min={1} value={eqQty} onChange={(e) => setEqQty(e.target.value)} className="w-20 px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+                <input type="number" min={1} value={eqQty} onChange={(e) => setEqQty(e.target.value)} className="w-16 px-2.5 py-2 text-xs border border-slate-300 rounded-lg" />
+                <select value={eqCondition} onChange={(e) => setEqCondition(e.target.value as Equipment['condition_status'])} className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white">
+                  <option value="Good">Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Needs Repair">Needs Repair</option>
+                </select>
               </div>
               <button type="submit" className="btn-brand px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer">
                 Add Equipment
@@ -418,33 +532,64 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
                     <tr key={v.venue_id}>
                       <td className="py-3 px-4 font-semibold text-slate-900">
                         {v.venue_name}
-                        <div className="text-[11px] font-normal text-slate-500">{v.block}</div>
+                        <div className="text-[11px] font-normal text-slate-500">
+                          {v.block} · {v.operating_hour} · {v.lead_time_rule}d lead
+                        </div>
                       </td>
                       <td className="py-3 px-4 text-slate-700">{v.venue_type} ({v.seating_capacity})</td>
                       <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${v.status === 'available' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${v.status === 'available' ? 'bg-emerald-100 text-emerald-800' : v.status === 'maintenance' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}`}>
                           {v.status}
                         </span>
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex flex-wrap gap-1">
-                          {v.equipment.map((eq) => (
-                            <span key={eq.equipment_id} className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 rounded text-[11px]">
-                              {eq.item_name} x{eq.quantity}
-                              <button type="button" onClick={() => handleDeleteEquipment(eq.equipment_id)} className="text-slate-400 hover:text-rose-600 cursor-pointer">×</button>
-                            </span>
-                          ))}
+                          {v.equipment.map((eq) => {
+                            const dotColor =
+                              eq.condition_status === 'Good'
+                                ? 'bg-emerald-500'
+                                : eq.condition_status === 'Fair'
+                                ? 'bg-amber-500'
+                                : 'bg-rose-500';
+                            return (
+                              <span
+                                key={eq.equipment_id}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 hover:bg-slate-200/80 rounded text-[11px]"
+                                title={`Condition: ${eq.condition_status} — Click to edit`}
+                              >
+                                <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+                                <button
+                                  type="button"
+                                  onClick={() => openEditEquip(eq, v.venue_name)}
+                                  className="hover:underline cursor-pointer text-left"
+                                >
+                                  {eq.item_name} x{eq.quantity}
+                                </button>
+                                <button type="button" onClick={() => handleDeleteEquipment(eq.equipment_id)} className="text-slate-400 hover:text-rose-600 cursor-pointer ml-0.5">×</button>
+                              </span>
+                            );
+                          })}
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => toggleVenueStatus(v)}
-                          className="px-2.5 py-1 text-[11px] font-semibold border border-slate-300 rounded hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Wrench className="w-3 h-3" />
-                          {v.status === 'available' ? 'Set Maintenance' : 'Set Available'}
-                        </button>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditVenue(v)}
+                            className="px-2.5 py-1 text-[11px] font-semibold border border-slate-300 rounded hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleVenueStatus(v)}
+                            className="px-2.5 py-1 text-[11px] font-semibold border border-slate-300 rounded hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Wrench className="w-3 h-3" />
+                            {v.status === 'available' ? 'Maintenance' : 'Available'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -558,6 +703,192 @@ export default function AdminPanel({ user, venues, onRefreshVenues }: Props) {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+      {/* EDIT VENUE MODAL */}
+      {editingVenue && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-lg overflow-hidden">
+            <div className="px-5 py-3.5 bg-tech-dark text-white flex items-center justify-between">
+              <h3 className="text-sm font-bold">Edit Venue Master Record</h3>
+              <button type="button" onClick={() => setEditingVenue(null)} className="p-1 hover:bg-white/10 rounded cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveVenueEdit} className="p-5 space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Venue Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editVForm.venue_name}
+                  onChange={(e) => setEditVForm({ ...editVForm, venue_name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Block</label>
+                  <select
+                    value={editVForm.block}
+                    onChange={(e) => setEditVForm({ ...editVForm, block: e.target.value as 'Block A' | 'Block B' })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                  >
+                    <option value="Block A">Block A</option>
+                    <option value="Block B">Block B</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Venue Type</label>
+                  <select
+                    value={editVForm.venue_type}
+                    onChange={(e) => setEditVForm({ ...editVForm, venue_type: e.target.value as Venue['venue_type'] })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                  >
+                    <option value="Auditorium">Auditorium</option>
+                    <option value="Lecture Hall">Lecture Hall</option>
+                    <option value="Computer Lab">Computer Lab</option>
+                    <option value="Discussion Cube">Discussion Cube</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Capacity</label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={editVForm.seating_capacity}
+                    onChange={(e) => setEditVForm({ ...editVForm, seating_capacity: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Operating Hours</label>
+                  <input
+                    type="text"
+                    required
+                    value={editVForm.operating_hour}
+                    onChange={(e) => setEditVForm({ ...editVForm, operating_hour: e.target.value })}
+                    placeholder="08:00-22:00"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Lead Time (Days)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={editVForm.lead_time_rule}
+                    onChange={(e) => setEditVForm({ ...editVForm, lead_time_rule: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Status</label>
+                  <select
+                    value={editVForm.status}
+                    onChange={(e) => setEditVForm({ ...editVForm, status: e.target.value as Venue['status'] })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                  >
+                    <option value="available">available</option>
+                    <option value="maintenance">maintenance</option>
+                    <option value="inactive">inactive</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Room Photo URL</label>
+                  <input
+                    type="text"
+                    value={editVForm.room_photo_url}
+                    onChange={(e) => setEditVForm({ ...editVForm, room_photo_url: e.target.value })}
+                    placeholder="/images/fsktm-dk1.jpg or https://..."
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Description</label>
+                <textarea
+                  rows={2}
+                  value={editVForm.description}
+                  onChange={(e) => setEditVForm({ ...editVForm, description: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div className="pt-2 flex justify-end gap-2">
+                <button type="button" onClick={() => setEditingVenue(null)} className="px-3.5 py-2 font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+                  Cancel
+                </button>
+                <button type="submit" className="btn-brand px-4 py-2 font-semibold rounded-lg cursor-pointer">
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT EQUIPMENT MODAL */}
+      {editingEquip && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-xl w-full max-w-md overflow-hidden">
+            <div className="px-5 py-3.5 bg-tech-dark text-white flex items-center justify-between">
+              <h3 className="text-sm font-bold">Edit Equipment — {editingEquip.venueName}</h3>
+              <button type="button" onClick={() => setEditingEquip(null)} className="p-1 hover:bg-white/10 rounded cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEquipEdit} className="p-5 space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Equipment Item Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editEqForm.item_name}
+                  onChange={(e) => setEditEqForm({ ...editEqForm, item_name: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Quantity</label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={editEqForm.quantity}
+                    onChange={(e) => setEditEqForm({ ...editEqForm, quantity: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Condition Status</label>
+                  <select
+                    value={editEqForm.condition_status}
+                    onChange={(e) => setEditEqForm({ ...editEqForm, condition_status: e.target.value as Equipment['condition_status'] })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                  >
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                    <option value="Needs Repair">Needs Repair</option>
+                  </select>
+                </div>
+              </div>
+              <div className="pt-2 flex justify-end gap-2">
+                <button type="button" onClick={() => setEditingEquip(null)} className="px-3.5 py-2 font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+                  Cancel
+                </button>
+                <button type="submit" className="btn-brand px-4 py-2 font-semibold rounded-lg cursor-pointer">
+                  Save Equipment
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

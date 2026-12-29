@@ -170,7 +170,45 @@ export function initDb() {
   `);
 
   const countRow = db.prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number };
-  if (countRow.cnt > 0) return;
+  if (countRow.cnt > 0) {
+    // Idempotent sync for existing databases: ensure Lab 4 exists and local FSKTM photos are wired
+    const lab4 = db.prepare("SELECT venue_id FROM venues WHERE venue_name = 'Software Engineering Lab (Lab 4)'").get() as { venue_id: number } | undefined;
+    if (!lab4) {
+      const res = db.prepare(`
+        INSERT INTO venues (venue_name, block, venue_type, seating_capacity, room_photo_url, status, operating_hour, lead_time_rule, description)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        'Software Engineering Lab (Lab 4)',
+        'Block B',
+        'Computer Lab',
+        40,
+        'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80',
+        'available',
+        '08:00-22:00',
+        3,
+        'Dedicated Block B computer laboratory for software engineering workshops, agile sprints, and technical assessments.'
+      );
+      const lab4Id = Number(res.lastInsertRowid);
+      const insEq = db.prepare('INSERT INTO equipment (venue_id, item_name, quantity, condition_status) VALUES (?, ?, ?, ?)');
+      insEq.run(lab4Id, 'Desktop Workstation (i7 / 32GB)', 40, 'Good');
+      insEq.run(lab4Id, 'Ceiling HD Projector', 1, 'Good');
+    }
+
+    const localPhotoMap: Array<[string, string]> = [
+      ['Main Auditorium', '/images/fsktm-block-a.jpg'],
+      ['Dewan Kuliah 1 (DK1)', '/images/fsktm-dk1.jpg'],
+      ['Dewan Kuliah 2 (DK2)', '/images/fsktm-dk2.jpg'],
+      ['Micro Lab 1 (MM1)', '/images/fsktm-mm1.jpg'],
+      ['Discussion Cube A1', '/images/fsktm-cube.jpg'],
+      ['Dewan Kuliah 3 (DK3)', '/images/fsktm-block-b.jpg'],
+      ['Discussion Cube B1', '/images/fsktm-foyerb.jpg'],
+    ];
+    const updPhoto = db.prepare("UPDATE venues SET room_photo_url = ? WHERE venue_name = ? AND room_photo_url LIKE 'https://images.unsplash.com/%'");
+    for (const [name, localUrl] of localPhotoMap) {
+      updPhoto.run(localUrl, name);
+    }
+    return;
+  }
 
   const pwHash = bcrypt.hashSync('password123', 10);
 
@@ -190,18 +228,19 @@ export function initDb() {
   `);
 
   const venuesData = [
-    ['Main Auditorium', 'Block A', 'Auditorium', 300, 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Flagship tiered auditorium in FSKTM Block A equipped with dual laser projection, stage lighting, and surround PA system for faculty assemblies and flagship hackathons.'],
-    ['Dewan Kuliah 1 (DK1)', 'Block A', 'Lecture Hall', 150, 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Primary Block A lecture hall with tiered seating, ceiling-mounted projector, lectern mic, and full air-conditioning.'],
-    ['Dewan Kuliah 2 (DK2)', 'Block A', 'Lecture Hall', 150, 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Spacious lecture hall suitable for tech talks, guest industry seminars, and society workshops.'],
-    ['Micro Lab 1 (MM1)', 'Block A', 'Computer Lab', 45, 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Undergraduate programming lab featuring 45 high-spec workstations, dual-display instructor console, and Gigabit LAN.'],
+    ['Main Auditorium', 'Block A', 'Auditorium', 300, '/images/fsktm-block-a.jpg', 'available', '08:00-22:00', 3, 'Flagship tiered auditorium in FSKTM Block A equipped with dual laser projection, stage lighting, and surround PA system for faculty assemblies and flagship hackathons.'],
+    ['Dewan Kuliah 1 (DK1)', 'Block A', 'Lecture Hall', 150, '/images/fsktm-dk1.jpg', 'available', '08:00-22:00', 3, 'Primary Block A lecture hall with tiered seating, ceiling-mounted projector, lectern mic, and full air-conditioning.'],
+    ['Dewan Kuliah 2 (DK2)', 'Block A', 'Lecture Hall', 150, '/images/fsktm-dk2.jpg', 'available', '08:00-22:00', 3, 'Spacious lecture hall suitable for tech talks, guest industry seminars, and society workshops.'],
+    ['Micro Lab 1 (MM1)', 'Block A', 'Computer Lab', 45, '/images/fsktm-mm1.jpg', 'available', '08:00-22:00', 3, 'Undergraduate programming lab featuring 45 high-spec workstations, dual-display instructor console, and Gigabit LAN.'],
     ['Micro Lab 2 (MM2)', 'Block A', 'Computer Lab', 45, 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Software engineering & systems lab with collaborative island benches and ceiling HDMI projector.'],
-    ['Discussion Cube A1', 'Block A', 'Discussion Cube', 6, 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 0, 'Glass-walled study pod on Block A Ground Floor for instant small-group project discussions and FYP standups.'],
+    ['Discussion Cube A1', 'Block A', 'Discussion Cube', 6, '/images/fsktm-cube.jpg', 'available', '08:00-22:00', 0, 'Glass-walled study pod on Block A Ground Floor for instant small-group project discussions and FYP standups.'],
     ['Discussion Cube A2', 'Block A', 'Discussion Cube', 6, 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 0, 'Quiet study pod with writable glass whiteboard, power strip, and 43-inch HDMI display.'],
-    ['Dewan Kuliah 3 (DK3)', 'Block B', 'Lecture Hall', 120, 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Block B lecture theatre ideal for departmental briefings, workshops, and coding competitions.'],
+    ['Dewan Kuliah 3 (DK3)', 'Block B', 'Lecture Hall', 120, '/images/fsktm-block-b.jpg', 'available', '08:00-22:00', 3, 'Block B lecture theatre ideal for departmental briefings, workshops, and coding competitions.'],
     ['Dewan Kuliah 4 (DK4)', 'Block B', 'Lecture Hall', 100, 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Modern flat-floor seminar hall in Block B with modular tables for collaborative hackathons.'],
     ['AI & Data Science Lab (Lab 3)', 'Block B', 'Computer Lab', 40, 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'GPU-accelerated computing lab tailored for machine learning workshops and data science bootcamps.'],
+    ['Software Engineering Lab (Lab 4)', 'Block B', 'Computer Lab', 40, 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Dedicated Block B computer laboratory for software engineering workshops, agile sprints, and technical assessments.'],
     ['Postgraduate Research Lab', 'Block B', 'Computer Lab', 30, 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 3, 'Quiet research laboratory for postgraduate colloquiums, thesis defenses, and technical demos.'],
-    ['Discussion Cube B1', 'Block B', 'Discussion Cube', 8, 'https://images.unsplash.com/photo-1577412647305-991150c7d163?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 0, 'Block B collaborative pod seating up to 8 students with mobile whiteboard and USB-C monitor.'],
+    ['Discussion Cube B1', 'Block B', 'Discussion Cube', 8, '/images/fsktm-foyerb.jpg', 'available', '08:00-22:00', 0, 'Block B collaborative pod seating up to 8 students with mobile whiteboard and USB-C monitor.'],
     ['Discussion Cube B2', 'Block B', 'Discussion Cube', 8, 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=900&q=80', 'available', '08:00-22:00', 0, 'Sound-dampened study cube near Block B foyer for group assignments and mock interviews.'],
   ];
 
@@ -234,11 +273,13 @@ export function initDb() {
     [9, 'Modular Folding Tables', 20, 'Good'],
     [10, 'RTX GPU Workstation', 40, 'Good'],
     [10, 'Dual Projection Screen', 1, 'Good'],
-    [11, 'Research Workstation', 30, 'Good'],
-    [11, 'Conference Webcam & Mic', 1, 'Good'],
-    [12, 'USB-C 4K Display', 1, 'Good'],
-    [12, 'Mobile Whiteboard', 1, 'Good'],
-    [13, 'Glass Whiteboard', 1, 'Fair'],
+    [11, 'Desktop Workstation (i7 / 32GB)', 40, 'Good'],
+    [11, 'Ceiling HD Projector', 1, 'Good'],
+    [12, 'Research Workstation', 30, 'Good'],
+    [12, 'Conference Webcam & Mic', 1, 'Good'],
+    [13, 'USB-C 4K Display', 1, 'Good'],
+    [13, 'Mobile Whiteboard', 1, 'Good'],
+    [14, 'Glass Whiteboard', 1, 'Fair'],
   ];
   for (const e of equipData) insertEquip.run(...e);
 
@@ -328,7 +369,7 @@ export function initDb() {
   insertBooking.run('SH-2026-1005', 1, 6, null, 3, 'discussion_cube', formatDateOffset(1), '10:00', '12:00', 'Approved', 'Auto-confirmed Discussion Cube reservation.', new Date().toISOString());
 
   // Discussion Cube 2: Pending/Approved today
-  insertBooking.run('SH-2026-1006', 2, 12, null, 3, 'discussion_cube', formatDateOffset(0), '14:00', '16:00', 'Approved', 'Auto-confirmed Discussion Cube reservation.', new Date().toISOString());
+  insertBooking.run('SH-2026-1006', 2, 13, null, 3, 'discussion_cube', formatDateOffset(0), '14:00', '16:00', 'Approved', 'Auto-confirmed Discussion Cube reservation.', new Date().toISOString());
 
   // Blackout Dates
   const insertBlackout = db.prepare(`

@@ -75,6 +75,21 @@ function daysBetweenToday(dateStr: string): number {
   return Math.floor((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
+function workingDaysBetweenToday(dateStr: string): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(`${dateStr}T00:00:00`);
+  if (target <= today) return daysBetweenToday(dateStr);
+  let count = 0;
+  const cursor = new Date(today);
+  while (cursor < target) {
+    cursor.setDate(cursor.getDate() + 1);
+    const day = cursor.getDay();
+    if (day !== 0 && day !== 6) count++;
+  }
+  return count;
+}
+
 function generateBookingRef(): string {
   const rand = Math.floor(1000 + Math.random() * 9000);
   const year = new Date().getFullYear();
@@ -340,15 +355,16 @@ app.post(
       return fail(400, `Bookings must be within FCSIT operating hours (${opStart} to ${opEnd}).`);
     }
 
-    // Lead-time validation
+    // Lead-time validation (working days for event venues)
     const daysAhead = daysBetweenToday(booking_date);
     if (daysAhead < 0) {
       return fail(400, 'Cannot book a date in the past.');
     }
-    if (type === 'event' && daysAhead < venue.lead_time_rule) {
+    const workingDaysAhead = workingDaysBetweenToday(booking_date);
+    if (type === 'event' && workingDaysAhead < venue.lead_time_rule) {
       return fail(
         400,
-        `${venue.venue_name} requires at least ${venue.lead_time_rule} days advance notice for event bookings.`
+        `${venue.venue_name} requires at least ${venue.lead_time_rule} working days advance notice for event bookings.`
       );
     }
     if (type === 'discussion_cube' && endMin - startMin > 240) {

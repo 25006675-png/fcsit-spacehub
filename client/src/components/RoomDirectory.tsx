@@ -25,16 +25,23 @@ interface Props {
 
 const VENUE_TYPES = ['All', 'Auditorium', 'Lecture Hall', 'Computer Lab', 'Discussion Cube'] as const;
 
-const GENUINE_ROOM_PHOTOS: Record<string, string> = {
-  'Dewan Kuliah 1 (DK1)': '/images/fsktm-dk1.jpg',
-  'Dewan Kuliah 2 (DK2)': '/images/fsktm-dk2.jpg',
-  'Micro Lab 1 (MM1)': '/images/fsktm-mm1.jpg',
-  'Discussion Cube A1': '/images/fsktm-cube.jpg',
-  'Discussion Cube B1': '/images/fsktm-foyerb.jpg',
-};
+function VenuePhoto({ venue, compact = false }: { venue: Venue; compact?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const src = venue.room_photo_url?.trim();
 
-function getGenuinePhoto(venueName: string): string | null {
-  return GENUINE_ROOM_PHOTOS[venueName] || null;
+  if (!src || failed) {
+    return <VenuePlaceholder venue={venue} compact={compact} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={venue.venue_name}
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+      loading="lazy"
+    />
+  );
 }
 
 function isNaturalLanguageQuery(q: string): boolean {
@@ -296,7 +303,6 @@ export default function RoomDirectory({ venues, onBookVenue, onViewSchedule }: P
           {filtered.map((venue) => {
             const isCube = venue.venue_type === 'Discussion Cube';
             const isAvailable = venue.status === 'available';
-            const photo = getGenuinePhoto(venue.venue_name);
             const equipNames = venue.equipment.slice(0, 3).map((e) => e.item_name).join(', ');
             const extraEquip = venue.equipment.length - 3;
 
@@ -306,16 +312,7 @@ export default function RoomDirectory({ venues, onBookVenue, onViewSchedule }: P
                 className="group p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-slate-50/80 transition-colors"
               >
                 <div className="relative w-full sm:w-32 h-36 sm:h-22 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt={venue.venue_name}
-                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <VenuePlaceholder venue={venue} compact />
-                  )}
+                  <VenuePhoto venue={venue} compact />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -378,7 +375,6 @@ export default function RoomDirectory({ venues, onBookVenue, onViewSchedule }: P
           {filtered.map((venue) => {
             const isCube = venue.venue_type === 'Discussion Cube';
             const isAvailable = venue.status === 'available';
-            const photo = getGenuinePhoto(venue.venue_name);
             const equipNames = venue.equipment.slice(0, 3).map((e) => e.item_name).join(', ');
 
             return (
@@ -388,16 +384,7 @@ export default function RoomDirectory({ venues, onBookVenue, onViewSchedule }: P
               >
                 <div>
                   <div className="relative h-36 bg-slate-100 overflow-hidden border-b border-slate-100">
-                    {photo ? (
-                      <img
-                        src={photo}
-                        alt={venue.venue_name}
-                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <VenuePlaceholder venue={venue} />
-                    )}
+                    <VenuePhoto venue={venue} />
                     <span className="absolute bottom-2 left-2.5 px-2 py-0.5 rounded bg-[#0e2453]/85 text-[11px] font-semibold text-white">
                       {venue.block}
                     </span>
